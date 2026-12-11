@@ -16,6 +16,7 @@
     --ok-1: #22352a; --ok-2: #2f4a38; --ok-ring: #6fbf8a;
     --no-1: #4f1717; --no-2: #8c2a2a; --no-ring: #ff8a7a;
     --late-1: #4a3410; --late-2: #8a6420; --late-ring: #f2c46d;
+    --sem-1: #12343a; --sem-2: #1f5a63; --sem-ring: #7fd6dc;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
@@ -112,13 +113,14 @@
   .res.ok { background: radial-gradient(120% 70% at 50% 0%, var(--ok-2) 0%, var(--ok-1) 60%, #18231c 100%); }
   .res.dobel { background: radial-gradient(120% 70% at 50% 0%, var(--no-2) 0%, var(--no-1) 62%, #2e0d0d 100%); }
   .res.luar { background: radial-gradient(120% 70% at 50% 0%, var(--late-2) 0%, var(--late-1) 62%, #2a1e08 100%); }
+  .res.sembako { background: radial-gradient(120% 70% at 50% 0%, var(--sem-2) 0%, var(--sem-1) 62%, #0b2226 100%); }
   .res .page { padding-top: max(26px, env(safe-area-inset-top)); align-items: center; text-align: center; }
   .badge { position: relative; width: 116px; height: 116px; margin: 34px auto 22px; border-radius: 50%; display: grid; place-items: center; }
   .badge::before, .badge::after { content: ""; position: absolute; inset: -16px; border-radius: 50%; background: currentColor; opacity: .10; }
   .badge::after { inset: -32px; opacity: .06; }
   .badge .ring { position: absolute; inset: 0; border-radius: 50%; border: 2px solid currentColor; background: rgba(255,255,255,.06); }
   .badge svg { position: relative; width: 52px; height: 52px; stroke: currentColor; animation: pop .35s ease-out; }
-  .ok .badge { color: var(--ok-ring); } .dobel .badge { color: var(--no-ring); } .luar .badge { color: var(--late-ring); }
+  .ok .badge { color: var(--ok-ring); } .dobel .badge { color: var(--no-ring); } .luar .badge { color: var(--late-ring); } .sembako .badge { color: var(--sem-ring); }
   .rTitle { font-family: Prata, Georgia, serif; font-size: 36px; line-height: 1.1; margin: 6px 0 8px; }
   .rSub { font-size: 15px; color: rgba(244,239,232,.85); line-height: 1.45; margin: 0 8px 24px; }
   .ticket { width: 100%; background: var(--cream); color: var(--forest); border-radius: 24px; padding: 20px 20px 8px; text-align: left; box-shadow: 0 18px 44px rgba(0,0,0,.35); }
@@ -133,7 +135,7 @@
   .v { font-size: 17px; font-weight: 500; color: var(--forest); margin-top: 2px; word-break: break-word; }
   .live { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; color: rgba(244,239,232,.75); font-variant-numeric: tabular-nums; }
   .live .dot { width: 8px; height: 8px; background: currentColor; animation: blink 1.2s infinite; }
-  .ok .live .dot { color: var(--ok-ring); } .dobel .live .dot { color: var(--no-ring); } .luar .live .dot { color: var(--late-ring); }
+  .ok .live .dot { color: var(--ok-ring); } .dobel .live .dot { color: var(--no-ring); } .luar .live .dot { color: var(--late-ring); } .sembako .live .dot { color: var(--sem-ring); }
   .done { width: 100%; margin-top: 22px; font: 600 16px Inter, sans-serif; color: var(--cream); background: transparent; border: 1px solid rgba(244,239,232,.55); border-radius: 16px; padding: 15px; cursor: pointer; }
   @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
   @keyframes pop { 0% { transform: scale(.4); opacity: 0 } 70% { transform: scale(1.1) } 100% { transform: scale(1); opacity: 1 } }
@@ -221,7 +223,7 @@
       </div>
       <div class="row">
         <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v5M7 8h4M17 3c-1.7 1.2-2.5 3.2-2.5 6 0 1.4.9 2.5 2.5 2.5V21"/></svg></div>
-        <div><div class="k">Makan hari ini</div><div class="v" id="rSesi"></div></div>
+        <div><div class="k" id="rSesiK">Makan hari ini</div><div class="v" id="rSesi"></div></div>
       </div>
     </div>
     <div class="live"><span class="dot"></span><span id="clock"></span></div>
@@ -460,22 +462,33 @@ function mulai(DATA) {
   var IKON = {
     OK: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     DOBEL: '<path d="M7 7l10 10M17 7L7 17"/>',
-    LUAR: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>'
+    LUAR: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/>',
+    SEMBAKO: '<path d="M5 9h14l-1.2 10.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/>'
   };
   function tampil(r) {
     try {
       localStorage.setItem('absenNama', r.nama); localStorage.setItem('absenTipe', r.tipe || 'Karyawan');
       if (r.tipe && r.tipe !== 'Karyawan') localStorage.setItem('absenAsal', r.dept);
     } catch (e) {}
-    var st = r.status === 'OK' ? 'OK' : (r.status === 'DOBEL' ? 'DOBEL' : 'LUAR');
-    $('res').className = 'res show ' + (st === 'OK' ? 'ok' : st === 'DOBEL' ? 'dobel' : 'luar');
-    $('rIcon').innerHTML = IKON[st];
+    var st = r.status === 'OK' ? 'OK' : r.status === 'DOBEL' ? 'DOBEL' : r.status === 'SEMBAKO' ? 'SEMBAKO' : 'LUAR';
+    $('res').className = 'res show ' + (st === 'OK' ? 'ok' : st === 'DOBEL' ? 'dobel' : st === 'SEMBAKO' ? 'sembako' : 'luar');
+    $('rIcon').innerHTML = IKON[st === 'DOBEL' && r.alasan === 'SEMBAKO' ? 'DOBEL' : st];
+    $('rSesiK').textContent = (st === 'SEMBAKO' || r.alasan === 'SEMBAKO') ? 'Sembako shift malam' : 'Makan hari ini';
     var sebelum = r.jamSebelum || [];
     var judul, sub, makan;
     if (st === 'OK') {
       judul = 'Selamat makan';
       sub = r.baru ? 'Absen tercatat dan nama kamu sudah terdaftar. Tunjukkan layar ini ke petugas kantin.' : 'Absen tercatat. Tunjukkan layar ini ke petugas kantin.';
       makan = 'Ke-' + r.ke + ' dari ' + r.maks;
+    } else if (st === 'SEMBAKO') {
+      judul = 'Sembako tercatat';
+      sub = 'Shift malam. Tunjukkan layar ini ke petugas untuk ambil sembako.';
+      makan = 'Ke-' + r.ke + ' dari ' + (r.jatahSembako || 1) + ' (shift ini)';
+    } else if (st === 'DOBEL' && r.alasan === 'SEMBAKO') {
+      var js = r.jamSembako || [];
+      judul = 'Sudah ambil sembako';
+      sub = 'Kamu sudah absen sembako jam ' + js[js.length - 1] + ' untuk shift malam ini. Absen ini tidak dihitung.';
+      makan = 'Tidak dihitung';
     } else if (st === 'DOBEL' && r.alasan === 'JEDA') {
       judul = 'Sudah absen';
       sub = 'Kamu baru absen jam ' + sebelum[sebelum.length - 1] + '. Absen ini tidak dihitung.';
@@ -504,6 +517,7 @@ function mulai(DATA) {
   }
   function balik() { $('res').className = 'res'; }
   window.balik = balik;
+  window.tampil = tampil;
 }
 muat();
 </script>
